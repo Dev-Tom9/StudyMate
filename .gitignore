@@ -1,0 +1,14 @@
+﻿.env
+.env.*
+backend/.env
+frontend/.env.local
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.db
+backend/instance/
+backend/uploads/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
