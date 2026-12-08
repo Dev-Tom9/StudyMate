@@ -6,3 +6,5 @@ werkzeug
 python-dotenv
 pypdf
 google-genai
+
+psycopg2-binary
