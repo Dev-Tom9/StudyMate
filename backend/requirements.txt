@@ -1,4 +1,4 @@
-flask
+﻿flask
 flask-cors
 flask-sqlalchemy
 flask-jwt-extended
@@ -7,4 +7,4 @@ python-dotenv
 pypdf
 google-genai
 
-psycopg2-binary
+psycopg[binary]
