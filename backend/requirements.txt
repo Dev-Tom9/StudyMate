@@ -6,4 +6,4 @@ python-dotenv
 pypdf
 google-genai
 gunicorn
-psycopg[binary]
+pg8000
