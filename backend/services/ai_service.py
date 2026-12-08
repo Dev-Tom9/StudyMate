@@ -8,6 +8,7 @@ from google.genai import types
 load_dotenv()
 MODEL_ID = "gemini-3.5-flash-lite"
 
+
 def get_client():
     load_dotenv()
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
@@ -15,12 +16,14 @@ def get_client():
         raise ValueError("GEMINI_API_KEY is missing in backend/.env")
     return genai.Client(api_key=api_key)
 
+
 def extract_text_from_file(file_path: str) -> str:
     if file_path.lower().endswith(".pdf"):
         reader = PdfReader(file_path)
         return "\n".join(page.extract_text() or "" for page in reader.pages)
     with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
         return f.read()
+
 
 def stream_chat_response(prompt: str, context: str = None, chatbot_prefs: dict = None):
     client = get_client()
@@ -35,10 +38,12 @@ def stream_chat_response(prompt: str, context: str = None, chatbot_prefs: dict =
     }
 
     system_instruction = (
-        f"You are StudyMate, an intelligent AI student learning assistant. "
+        f"You are StudyMate, a focused AI student learning assistant. "
         f"{style_map.get(style, style_map['balanced'])} "
-        "CRITICAL FORMATTING RULES: Do NOT use raw Markdown syntax such as asterisks (** or *), hashtags (###), or backticks. "
-        "Write in clean, well-typed plain text using numbered lists (1., 2., 3.), clear section titles in ALL CAPS or followed by a colon, and neat spacing between paragraphs."
+        "CRITICAL RULES: "
+        "1. Answer the user's question directly. Do NOT repeat greetings like 'Hello! I am StudyMate' or 'How can I help you today' on every reply. "
+        "2. Do NOT use raw Markdown symbols such as asterisks (** or *), hashtags (###), or backticks. "
+        "3. Write in clean, well-typed plain text using numbered lists (1., 2., 3.) and neat spacing between paragraphs."
     )
     if context:
         cite_note = " Reference specific sections or concepts from the study material." if auto_cite else ""
@@ -47,7 +52,7 @@ def stream_chat_response(prompt: str, context: str = None, chatbot_prefs: dict =
     response = client.models.generate_content_stream(
         model=MODEL_ID,
         contents=prompt,
-        config=types.GenerateContentConfig(system_instruction=system_instruction)
+        config=types.GenerateContentConfig(system_instruction=system_instruction),
     )
     for chunk in response:
         if chunk.text:
@@ -74,6 +79,6 @@ def generate_quiz_json(topic: str, context: str = None, num_questions: int = 5):
     response = client.models.generate_content(
         model=MODEL_ID,
         contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json")
+        config=types.GenerateContentConfig(response_mime_type="application/json"),
     )
     return json.loads(response.text)
