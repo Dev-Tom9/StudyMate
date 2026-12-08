@@ -14,9 +14,9 @@ load_dotenv()
 
 app = Flask(__name__)
 is_vercel = bool(os.getenv('VERCEL'))
-app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'sqlite:///studymate.db').replace('postgres://', 'postgresql+pg8000://').replace('postgresql://', 'postgresql+pg8000://')
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'sqlite:///studymate.db').split('?')[0].replace('postgres://', 'postgresql+pg8000://').replace('postgresql://', 'postgresql+pg8000://')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True, 'pool_recycle': 280}
+app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True, 'pool_recycle': 280, 'connect_args': {'ssl_context': True} if os.getenv('DATABASE_URL') else {}}
 app.config['JWT_SECRET_KEY'] = os.getenv('JWT_SECRET_KEY', 'dev-secret-key')
 app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(days=30)
 app.config['UPLOAD_FOLDER'] = '/tmp/uploads' if is_vercel else os.path.join(os.getcwd(), 'uploads')
