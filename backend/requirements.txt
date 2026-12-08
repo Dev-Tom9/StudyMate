@@ -1,10 +1,9 @@
 ﻿flask
 flask-cors
-flask-sqlalchemy
 flask-jwt-extended
-werkzeug
+flask-sqlalchemy
 python-dotenv
 pypdf
 google-genai
-
+gunicorn
 psycopg[binary]
