@@ -13,13 +13,18 @@ from routes.quiz import quiz_bp
 load_dotenv()
 
 app = Flask(__name__)
-is_vercel = bool(os.getenv('VERCEL'))
-app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'sqlite:///studymate.db').split('?')[0].replace('postgres://', 'postgresql+pg8000://').replace('postgresql://', 'postgresql+pg8000://')
+raw_db = os.getenv('DATABASE_URL', '').strip()
+if raw_db:
+    clean_db = raw_db.split('?')[0].replace('postgres://', 'postgresql+pg8000://').replace('postgresql://', 'postgresql+pg8000://')
+    app.config['SQLALCHEMY_DATABASE_URI'] = clean_db
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True, 'pool_recycle': 280, 'connect_args': {'ssl_context': True}}
+else:
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///studymate.db'
+
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True, 'pool_recycle': 280, 'connect_args': {'ssl_context': True} if os.getenv('DATABASE_URL') else {}}
 app.config['JWT_SECRET_KEY'] = os.getenv('JWT_SECRET_KEY', 'dev-secret-key')
 app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(days=30)
-app.config['UPLOAD_FOLDER'] = '/tmp/uploads' if is_vercel else os.path.join(os.getcwd(), 'uploads')
+app.config['UPLOAD_FOLDER'] = '/tmp/uploads' if os.getenv('VERCEL') else os.path.join(os.getcwd(), 'uploads')
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
